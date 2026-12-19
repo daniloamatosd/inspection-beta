@@ -3,8 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Universal LES Inspection & Remarks PWA</title>
-  <link rel="manifest" href="manifest.json">
+  <title>Protected Beta — Inspection & Punch List Pro</title>
   <script src="xlsx.full.min.js"></script>
   <style>
     *{box-sizing:border-box}
@@ -124,292 +123,37 @@
     }
 
   </style>
+
 </head>
-<body>
-<div id="betaGate" style="position:fixed;inset:0;background:#0f172a;display:flex;align-items:center;justify-content:center;z-index:99999;padding:20px">
-  <div style="background:#1e293b;border:1px solid #38bdf8;border-radius:14px;padding:26px;max-width:380px;width:100%;text-align:center">
-    <h2 style="margin:0 0 8px;color:#38bdf8;font-size:18px">🔒 Protected Beta Preview</h2>
-    <p style="font-size:12.5px;color:#94a3b8;margin-bottom:16px">Inspection &amp; Punch List Pro<br>© Danilo Amato — Confidential Evaluation Copy</p>
-    <input id="betaPassIn" type="password" placeholder="Enter Access Password..." style="margin-bottom:12px;text-align:center" onkeydown="if(event.key==='Enter')unlockBeta()">
-    <button onclick="unlockBeta()" class="btn-top" style="width:100%;justify-content:center;padding:10px;font-size:14px">Unlock Preview</button>
-  </div>
-</div>
-<div class="wrap">
-  <div class="card no-print proj-bar" style="padding:10px 16px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px">
-    <b style="font-size:12.5px;color:#38bdf8">Project:</b>
-    <select id="projSel" onchange="switchProj(this.value)" style="flex:1;min-width:200px;font-weight:700;padding:7px 10px"></select>
-    <button class="btn-top" onclick="newProj()">➕ New Project</button>
-    <button class="btn-top" style="background:#475569" onclick="renameProj()">✏️ Rename</button>
-    <button class="btn-top" style="background:#0ea5e9" onclick="toggleSetup()">⚙️ Settings</button>
-  </div>
-
-  <div id="setupBox" class="card no-print hidden" style="border:2px solid #0ea5e9">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-      <h3 style="margin:0;color:#38bdf8">⚙️ Project Settings</h3>
-      <button class="btn-sm" style="background:#475569" onclick="toggleSetup()">✕ Close</button>
-    </div>
-    <div class="grid2" style="margin-bottom:12px;padding-bottom:12px;border-bottom:1px solid #334155">
-      <div>
-        <label>🏢 Company Logo (PDF Report &amp; Header)</label>
-        <input type="file" accept="image/*" onchange="setLogo(this)">
-      </div>
-      <div>
-        <label>👷 Lead Inspector</label>
-        <input id="projInspIn" placeholder="Enter Inspector name for this project..." oninput="setProjInsp(this.value)">
-      </div>
-      <div>
-        <label>🏷️ Sector / Discipline Prefix (Max 4 chars, optional)</label>
-        <input id="projPrefIn" maxlength="4" placeholder="E.g. LES, HULL, ELE..." style="text-transform:uppercase" oninput="setProjPref(this.value)">
-      </div>
-    </div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;padding-bottom:12px;border-bottom:1px solid #334155">
-      <button class="btn-sm" style="background:#dc2626" onclick="clearLogo()">🗑 Remove Logo</button>
-      <button class="btn-sm" style="background:#b91c1c" onclick="clearDbItems()">🗑 Clear Equipment List</button>
-    </div>
-    <div class="grid2">
-      <div>
-        <label>📊 Import from Excel (select columns, prices excluded)</label>
-        <input type="file" id="xlsIn" accept=".xlsx,.xls,.csv" onchange="readXls(this)">
-      </div>
-      <div>
-        <label>✍️ Or add Venue / Equipment manually</label>
-        <div style="display:flex;gap:6px">
-          <input id="mArea" placeholder="Venue / Room (e.g. Main Deck)">
-          <input id="mItem" placeholder="Tag / Item (e.g. ML*01)">
-          <input id="mDesc" placeholder="Description">
-          <button class="btn-top" onclick="addManual()">➕</button>
-        </div>
-      </div>
-    </div>
-    <div id="xlsMap" class="hidden" style="margin-top:12px;padding:12px;background:#0f172a;border-radius:8px;border:1px solid #38bdf8">
-      <div class="grid2" style="margin-bottom:8px">
-        <div><label>Sheet</label><select id="xSheet" onchange="parseXls()"></select></div>
-        <div><label>Header Row</label><input type="number" id="xHead" value="2" min="1" onchange="parseXls()"></div>
-        <div><label>1. Venue / Room *</label><select id="cArea" onchange="updXPrev()"></select></div>
-        <div><label>2. Tag / Item</label><select id="cTag" onchange="updXPrev()"></select></div>
-        <div><label>3. Position</label><select id="cPos" onchange="updXPrev()"></select></div>
-        <div><label>4. Brand / Manufacturer</label><select id="cBrand" onchange="updXPrev()"></select></div>
-        <div><label>5. Modello / Description</label><select id="cDesc" onchange="updXPrev()"></select></div>
-        <div><label>6. Quantity (Qty)</label><select id="cQty" onchange="updXPrev()"></select></div>
-      </div>
-      <div id="xPrev" style="margin:10px 0;overflow-x:auto"></div>
-      <button class="btn-save" onclick="confirmXls()">✓ Import Selected Data (<span id="xCnt">0</span> rows)</button>
+<body oncontextmenu="return false">
+  <div id="betaGate" style="position:fixed;inset:0;background:#0f172a;display:flex;align-items:center;justify-content:center;z-index:99999;padding:20px">
+    <div style="background:#1e293b;border:1px solid #38bdf8;border-radius:14px;padding:26px;max-width:380px;width:100%;text-align:center">
+      <h2 style="margin:0 0 8px;color:#38bdf8;font-size:18px">🔒 Protected Beta Preview</h2>
+      <p style="font-size:12.5px;color:#94a3b8;margin-bottom:16px">Inspection &amp; Punch List Pro<br>© Danilo Amato — Confidential Evaluation Copy</p>
+      <input id="betaPassIn" type="password" placeholder="Enter Access Password..." style="margin-bottom:12px;text-align:center" onkeydown="if(event.key==='Enter')unlockAll()">
+      <button onclick="unlockAll()" class="btn-top" style="width:100%;justify-content:center;padding:10px;font-size:14px">Unlock Preview</button>
     </div>
   </div>
-
-  <div class="main-layout">
-    <div class="stats no-print">
-      <div class="st" onclick="showOpen('ALL')"><span>Open Remarks</span><b id="cOpen">0</b></div>
-      <div class="st red" onclick="showOpen('MAJOR')"><span>🔴 Major</span><b id="cGrave" style="color:#ef4444">0</b></div>
-      <div class="st yel" onclick="showOpen('MINOR')"><span>🟡 Minor</span><b id="cMin" style="color:#eab308">0</b></div>
-      <div class="st blu" onclick="toggleHist()"><span>🔵 Resolved</span><b id="cOk" style="color:#38bdf8">0</b></div>
-      <div class="st" style="border-top-color:#475569" onclick="showOpen('ALL_BOTH')"><span>Total Remarks <br>Open / Closed</span><b id="cAll">0</b></div>
-    </div>
-
-    <div>
-      <div class="hdr">
-        <div class="hdr-top">
-          <div style="display:flex;align-items:center;gap:12px">
-            <img id="logoHdr" class="hidden" style="max-height:44px;background:#fff;padding:3px;border-radius:6px">
-            <div>
-              <h1 id="projTitleHdr">UNIVERSAL INSPECTION &amp; REMARKS</h1>
-              <p id="projSubHdr">Database (0 Venues) &bull; Inspection Report</p>
-            </div>
-          </div>
-        </div>
-        <div class="top-bar no-print">
-          <select id="expScope" style="width:auto;padding:7px 10px;font-size:12px;font-weight:700">
-            <option value="all">Export/Print: All</option>
-            <option value="open">Export/Print: Open Only</option>
-            <option value="closed">Export/Print: Resolved Only</option>
-          </select>
-          <button class="btn-top" onclick="printPdf()">🖨 Print / PDF</button>
-          <button class="btn-top" style="background:#15803d" onclick="expXls()">📊 Export Excel</button>
-          <button class="btn-top" style="background:#334155" onclick="expBk()">💾 Backup</button>
-          <button class="btn-top" style="background:#475569" onclick="document.getElementById('bkIn').click()">📂 Restore</button>
-          <button class="btn-top" style="background:#0ea5e9" onclick="toggleGlobalSearch()">🔍 Search</button>
-          <input type="file" id="bkIn" accept=".json" class="hidden" onchange="impBk(this)">
-        </div>
-        <div id="globalSearchBox" class="hidden no-print" style="margin-top:12px;background:#0f172a;border:1.5px solid #0ea5e9;border-radius:10px;padding:12px">
-          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-            <input id="globalSearchInput" type="search" oninput="runGlobalSearch(this.value)" placeholder="Search everywhere: Tag, Position, Brand, Model, Venue, Remark..." style="flex:1;min-width:220px">
-            <span id="globalSearchCount" style="font-size:12px;font-weight:700;color:#38bdf8"></span>
-            <button class="btn-sm" style="background:#475569" onclick="toggleGlobalSearch(false)">✕ Close</button>
-          </div>
-          <div id="globalSearchResults" style="margin-top:10px;max-height:360px;overflow-y:auto"></div>
-        </div>
-      </div>
-
-      <div class="card no-print">
-        <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap">
-          <div style="flex:1;min-width:240px">
-            <label>Select Venue / Room (<span id="vCount">0</span> Areas)</label>
-            <div style="display:flex;gap:8px;align-items:center">
-              <select id="vSel" onchange="onVenueChange()" style="flex:1"></select>
-              <button id="btnDelVenue" class="btn-sm hidden" style="background:#475569;padding:9px 11px;white-space:nowrap" onclick="delCurrentVenue()" title="Delete this venue from the list">🗑 Delete Venue</button>
-            </div>
-          </div>
-          <button onclick="openForm()" style="background:#dc2626;color:#fff;border:0;padding:10px 18px;border-radius:8px;font-size:13px;font-weight:800;cursor:pointer;white-space:nowrap">+ New Remark</button>
-        </div>
-        <div id="eqWrap" style="display:none;overflow-x:auto">
-          <table>
-            <thead>
-              <tr>
-                <th style="width:16%">Item / Tag</th>
-                <th style="width:10%">Pos.</th>
-                <th>Brand / Model / Description</th>
-                <th style="width:8%;text-align:center">Qty</th>
-                <th style="width:14%;text-align:right">Action</th>
-              </tr>
-            </thead>
-            <tbody id="eqBody"></tbody>
-          </table>
-        </div>
-      </div>
-
-      <div class="no-print list-toggle-bar" style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px">
-        <button id="btnOpenList" onclick="toggleOpenList()" style="background:#b91c1c;color:#fff;border:0;padding:9px 15px;border-radius:8px;font-weight:800;cursor:pointer;font-size:13px">📋 Show Open Remarks (0)</button>
-        <button id="btnHistTop" onclick="toggleHist()" style="background:#1e40af;color:#fff;border:0;padding:9px 15px;border-radius:8px;font-weight:800;cursor:pointer;font-size:13px">🔵 Show Closed History (0)</button>
-      </div>
-
-      <div id="fBox" class="card no-print">
-        <h3 id="fTit" style="margin-top:0;color:#f87171">New Inspection Remark</h3>
-        <input type="hidden" id="editId" value=""><input type="hidden" id="remRowIdx" value="">
-        <div class="grid2" style="margin-bottom:10px">
-          <div>
-            <label>Venue / Room</label>
-            <input id="fVenue" list="vList" placeholder="Select or type Venue / Room..." onchange="syncFormEq()">
-            <datalist id="vList"></datalist>
-          </div>
-          <div>
-            <label>Equipment / Tag</label>
-            <select id="rSel" onchange="onRemEqChange()" style="margin-bottom:6px"></select>
-            <input id="dEq" placeholder="Or type equipment / tag...">
-          </div>
-        </div>
-        <div class="grid2" style="margin-bottom:10px">
-          <div class="grid2" style="gap:8px">
-            <div>
-              <label>Severity *</label>
-              <select id="dSev">
-                <option value="">-- Select --</option>
-                <option value="Major">🔴 Major</option>
-                <option value="Minor">🟡 Minor</option>
-              </select>
-            </div>
-            <div>
-              <label>Category *</label>
-              <select id="dCat">
-                <option value="">-- Select --</option>
-                <option value="Missing Installation">Missing Installation</option>
-                <option value="Not Working">Not Working</option>
-                <option value="Damaged">Damaged</option>
-                <option value="Mechanical Fixing">Mechanical Fixing</option>
-                <option value="Wiring / Cabling">Wiring / Cabling</option>
-                <option value="Labeling">Labeling</option>
-                <option value="Finishing">Finishing</option>
-                <option value="Cleaning">Cleaning</option>
-                <option value="Programming">Programming</option>
-                <option value="Ground">Ground</option>
-                <option value="Not Delivered">Not Delivered</option>
-              </select>
-            </div>
-          </div>
-          <div class="grid2">
-            <div><label>Quantity</label><input id="dQty" value="Qty: 1"></div>
-            <div><label>Inspector</label><input id="dInsp" placeholder="Impostato in Settings..."></div>
-          </div>
-        </div>
-        <div style="margin-bottom:10px">
-          <label>Remark Description *</label>
-          <textarea id="dEn" rows="3" placeholder="Enter remark description..."></textarea>
-        </div>
-        <div style="margin-bottom:12px">
-          <label>Attach Opening Photo(s)</label>
-          <div style="display:flex;gap:8px;flex-wrap:wrap">
-            <button type="button" class="btn-top" style="background:#0ea5e9;padding:9px 14px" onclick="document.getElementById('fCamIn').click()">📷 Take Photo</button>
-            <button type="button" class="btn-top" style="background:#334155;padding:9px 14px" onclick="document.getElementById('fPhotoIn').click()">🖼 Choose from Library</button>
-          </div>
-          <input type="file" id="fCamIn" accept="image/*" capture="environment" class="hidden" onchange="handlePhotos(this)">
-          <input type="file" id="fPhotoIn" accept="image/*" multiple class="hidden" onchange="handlePhotos(this)">
-          <div id="fPhotoPrev" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"></div>
-        </div>
-        <div>
-          <button type="button" class="btn-save" onclick="saveR()">✓ Save Remark</button>
-          <button type="button" class="btn-canc" onclick="closeForm()">✕ Cancel</button>
-        </div>
-      </div>
-
-      <div id="openCard" class="card no-print" style="display:none">
-        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px">
-          <h3 id="openCardTitle" style="margin:0;font-size:14px;color:#38bdf8;text-transform:uppercase">📋 Open Remarks</h3>
-          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-            <input id="sBox" placeholder="🔍 Search no., venue, equipment or text.." oninput="ren()" style="padding:7px 10px;width:230px;font-size:12.5px">
-            <select id="sortBox" onchange="ren()" style="padding:7px 10px;font-size:12.5px;width:auto">
-              <option value="desc">Sort: Most recent (No. &darr;)</option>
-              <option value="asc">Sort: Oldest (No. &uarr;)</option>
-            </select>
-            <button onclick="toggleOpenList(false)" style="background:#1e40af;color:#fff;border:0;padding:7px 12px;border-radius:8px;font-weight:700;cursor:pointer;font-size:12.5px">✕ Hide</button>
-          </div>
-        </div>
-        <div id="openList"></div>
-      </div>
-
-      <div id="histCard" class="card no-print" style="display:none;border-top:4px solid #2563eb">
-        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px">
-          <h3 style="margin:0;font-size:14px;color:#38bdf8;text-transform:uppercase">🔵 Closed / Resolved Remarks History</h3>
-          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-            <input id="sBoxHist" placeholder="🔍 Search resolved..." oninput="ren()" style="padding:7px 10px;width:210px;font-size:12.5px">
-            <button onclick="toggleHist(false)" style="background:#475569;color:#fff;border:0;padding:7px 12px;border-radius:8px;font-weight:700;cursor:pointer;font-size:12.5px">✕ Hide History</button>
-          </div>
-        </div>
-        <div id="closedList"></div>
-      </div>
-    </div>
-  </div>
-</div>
-
-<div id="printSummarySheet" style="display:none"></div>
-
-<div id="closeModal" class="hidden no-print" style="position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:999;display:flex;align-items:center;justify-content:center;padding:16px">
-  <div style="background:#1e293b;border:1px solid #475569;border-radius:12px;padding:20px;max-width:440px;width:100%">
-    <h3 style="margin-top:0;color:#38bdf8">✓ Close Remark (Before / After)</h3>
-    <input type="hidden" id="closeRemId">
-    <div style="margin-bottom:10px">
-      <label>📸 Closing Photo (Optional)</label>
-      <div style="display:flex;gap:8px;flex-wrap:wrap">
-        <button type="button" class="btn-top" style="background:#0ea5e9;padding:8px 12px" onclick="document.getElementById('closeCamIn').click()">📷 Take Closing Photo</button>
-        <button type="button" class="btn-top" style="background:#334155;padding:8px 12px" onclick="document.getElementById('closePhotoIn').click()">🖼 Library</button>
-      </div>
-      <input type="file" id="closeCamIn" accept="image/*" capture="environment" class="hidden" onchange="syncCloseCam(this)">
-      <input type="file" id="closePhotoIn" accept="image/*" class="hidden">
-    </div>
-    <div style="margin-bottom:14px">
-      <label>Closing Notes (Optional)</label>
-      <input id="closeNoteIn" placeholder="E.g. Rectified and verified">
-    </div>
-    <div style="display:flex;justify-content:flex-end;gap:8px">
-      <button class="btn-canc" onclick="document.getElementById('closeModal').classList.add('hidden')">Cancel</button>
-      <button class="btn-save" onclick="confirmClose()">✓ Confirm Closure</button>
-    </div>
-  </div>
-</div>
-
-<style>
-  @media print {
-    .wrap { display: none !important; }
-    #printSummarySheet { display: block !important; font-family: Arial, sans-serif; color: #0f172a; }
-    .pr-table { width: 100%; border-collapse: collapse; font-size: 9.5px; margin-top: 10px; }
-    .pr-table th, .pr-table td { border: 1px solid #64748b; padding: 5px 6px; text-align: left; vertical-align: middle; }
-    .pr-table th { background: #e2e8f0 !important; font-weight: 800; text-align: center; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-    .sev-major { background: #fee2e2 !important; color: #991b1b; font-weight: 800; text-align: center !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-    .sev-minor { background: #fef9c3 !important; color: #854d0e; font-weight: 800; text-align: center !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-    .st-open { background: #ffedd5 !important; color: #9a3412; font-weight: 800; text-align: center !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-    .st-closed { background: #dcfce7 !important; color: #166534; font-weight: 800; text-align: center !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  }
-</style>
-
-
-<script src="app.min.js"></script>
+  <div id="appMount"></div>
+  <script>
+    const _P = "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";
+    function unlockAll() {
+      const k = document.getElementById("betaPassIn").value.trim();
+      try {
+        const raw = atob(_P);
+        const bytes = new Uint8Array(raw.length);
+        for (let i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i) ^ k.charCodeAt(i % k.length);
+        const decoded = new TextDecoder().decode(bytes);
+        if (!decoded.includes("projSel")) throw new Error("Bad");
+        document.getElementById("betaGate").remove();
+        document.getElementById("appMount").innerHTML = decoded;
+        const s = document.createElement("script");
+        s.src = "app.min.js";
+        document.body.appendChild(s);
+      } catch(e) {
+        alert("Invalid Access Password!");
+      }
+    }
+  </script>
 </body>
 </html>
